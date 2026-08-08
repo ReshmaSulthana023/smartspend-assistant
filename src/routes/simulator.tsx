@@ -106,7 +106,7 @@ function SimulatorPage() {
               <div className="mt-4 flex flex-wrap gap-2">
                 {PRESETS.map((p) => (
                   <Button key={p} variant="outline" size="sm" onClick={() => setAmount(p)}>
-                    {formatINR(p, { compact: true })}
+                    {formatINR(p)}
                   </Button>
                 ))}
               </div>
@@ -189,7 +189,7 @@ function SimulatorPage() {
                       dataKey="before"
                       position="top"
                       fontSize={11}
-                      formatter={(v: number) => formatINR(v, { compact: true })}
+                      formatter={(v: number) => formatINR(v)}
                     />
                   </Bar>
                   <Bar dataKey="after" name="After" radius={[6, 6, 0, 0]}>
@@ -203,7 +203,7 @@ function SimulatorPage() {
                       dataKey="after"
                       position="top"
                       fontSize={11}
-                      formatter={(v: number) => formatINR(v, { compact: true })}
+                      formatter={(v: number) => formatINR(v)}
                     />
                   </Bar>
                 </BarChart>
