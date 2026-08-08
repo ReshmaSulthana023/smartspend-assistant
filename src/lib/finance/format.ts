@@ -1,13 +1,12 @@
 /** Indian-format currency helpers used across the app. */
 export function formatINR(value: number, opts: { compact?: boolean } = {}) {
   const rounded = Math.round(value);
+  // Manual compact form: Intl compact output differs between server and browser.
   if (opts.compact && Math.abs(rounded) >= 1000) {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      notation: "compact",
-      maximumFractionDigits: 1,
-    }).format(rounded);
+    const sign = rounded < 0 ? "-" : "";
+    const thousands = Math.abs(rounded) / 1000;
+    const label = thousands % 1 === 0 ? thousands.toFixed(0) : thousands.toFixed(1);
+    return `${sign}\u20B9${label}K`;
   }
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
