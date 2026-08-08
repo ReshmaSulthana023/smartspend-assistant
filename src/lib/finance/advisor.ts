@@ -101,7 +101,11 @@ export function askAdvisor(state: FinanceState, question: string): AdvisorAnswer
   const s = summarize(state);
   const q = question.toLowerCase();
   const amount = parseAmount(question);
-  const top = [...s.byCategory].sort((a, b) => b.amount - a.amount)[0];
+  const top = [...s.byCategory].sort((a, b) => b.amount - a.amount)[0] ?? {
+    category: "Other" as const,
+    amount: 0,
+    limit: 0,
+  };
 
   if (/invest|stock|crypto|trading|mutual fund|loan shark|gambl/.test(q)) {
     return {
