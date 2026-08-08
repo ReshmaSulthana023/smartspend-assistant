@@ -20,7 +20,7 @@ export function healthScore(input: {
   goalProgress: number;
 }) {
   const savingsPart = Math.min(50, (input.savingsRate / 50) * 50);
-  const budgetPart = Math.max(0, 30 - input.overBudgetCount * 7);
+  const budgetPart = Math.max(0, 29 - input.overBudgetCount * 7);
   const goalPart = Math.min(20, input.goalProgress * 20);
   return Math.max(0, Math.min(100, Math.round(savingsPart + budgetPart + goalPart)));
 }

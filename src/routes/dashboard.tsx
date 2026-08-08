@@ -82,7 +82,7 @@ function Dashboard() {
 
   return (
     <AppShell
-      title={`Hi ${state.profile.name.split(" ")[0]} 👋`}
+      title={`Hi, ${state.profile.name.split(" ")[0]}`}
       description="Here's how your money looks this month."
       actions={
         <Button asChild>
