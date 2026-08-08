@@ -42,7 +42,7 @@ export const Route = createFileRoute("/expenses")({
       },
     ],
   }),
-  component: ExpensesPage;
+  component: ExpensesPage,
 });
 
 type Draft = { title: string; amount: string; category: Category; date: string };
