@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { EmptyState, SectionCard, StatCard } from "@/components/cards";
 import { Button } from "@/components/ui/button";
+import { requireAuth } from "@/lib/auth-guard";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +22,9 @@ import { formatINR, percent } from "@/lib/finance/format";
 import { useFinance } from "@/lib/finance/store";
 
 export const Route = createFileRoute("/goals")({
+  beforeLoad: async () => {
+  await requireAuth();
+},
   head: () => ({
     meta: [
       { title: "Savings goals – SmartSpend" },

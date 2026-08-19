@@ -9,16 +9,25 @@ export const CATEGORIES = [
   "Other",
 ] as const;
 
-export type Category = (typeof CATEGORIES)[number];
+export type Category =
+  (typeof CATEGORIES)[number];
+
+/* =========================================================
+   EXPENSE
+   ========================================================= */
 
 export type Expense = {
   id: string;
   title: string;
   amount: number;
   category: Category;
-  date: string; // ISO yyyy-mm-dd
+  date: string;
   note?: string;
 };
+
+/* =========================================================
+   GOAL
+   ========================================================= */
 
 export type Goal = {
   id: string;
@@ -28,17 +37,29 @@ export type Goal = {
   deadlineMonths: number;
 };
 
+/* =========================================================
+   BUDGET
+   ========================================================= */
+
 export type Budget = {
   category: Category;
   limit: number;
 };
 
+/* =========================================================
+   PROFILE
+   ========================================================= */
+
 export type Profile = {
   name: string;
   currency: "INR";
   monthlyIncome: number;
-  savingsRateTarget: number; // percent
+  savingsRateTarget: number;
 };
+
+/* =========================================================
+   FINANCE STATE
+   ========================================================= */
 
 export type FinanceState = {
   profile: Profile;

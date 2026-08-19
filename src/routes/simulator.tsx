@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, FlaskConical, TrendingDown } from "lucide-react";
 import { useState } from "react";
+import { requireAuth } from "@/lib/auth-guard";
 import {
   Bar,
   BarChart,
@@ -24,6 +25,9 @@ import { formatINR } from "@/lib/finance/format";
 import { useFinance } from "@/lib/finance/store";
 
 export const Route = createFileRoute("/simulator")({
+  beforeLoad: async () => {
+  await requireAuth();
+},
   head: () => ({
     meta: [
       { title: "What-If Simulator – SmartSpend" },

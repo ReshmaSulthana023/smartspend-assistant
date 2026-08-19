@@ -6,8 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { askAdvisor, SAMPLE_QUESTIONS, type AdvisorAnswer } from "@/lib/finance/advisor";
 import { useFinance } from "@/lib/finance/store";
-
+import { requireAuth } from "@/lib/auth-guard";
 export const Route = createFileRoute("/advisor")({
+  beforeLoad: async () => {
+  await requireAuth();
+},
   head: () => ({
     meta: [
       { title: "AI Financial Advisor – SmartSpend" },

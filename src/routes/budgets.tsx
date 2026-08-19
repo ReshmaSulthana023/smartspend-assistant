@@ -12,8 +12,11 @@ import { formatINR, percent } from "@/lib/finance/format";
 import { useFinance } from "@/lib/finance/store";
 import type { Category } from "@/lib/finance/types";
 import { cn } from "@/lib/utils";
-
+import { requireAuth } from "@/lib/auth-guard";
 export const Route = createFileRoute("/budgets")({
+  beforeLoad: async () => {
+  await requireAuth();
+},
   head: () => ({
     meta: [
       { title: "Budgets – SmartSpend" },
