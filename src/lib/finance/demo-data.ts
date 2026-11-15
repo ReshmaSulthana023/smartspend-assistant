@@ -1,7 +1,7 @@
 import type { FinanceState } from "./types";
 
 /**
- * Demo dataset tuned so the dashboard shows the hackathon numbers:
+ * Demo dataset tuned to provide a realistic first-time dashboard:
  * income 50,000 / expenses 21,500 / balance 28,500.
  */
 const month = new Date().toISOString().slice(0, 7);

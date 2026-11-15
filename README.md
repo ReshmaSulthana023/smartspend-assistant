@@ -1,69 +1,192 @@
-# SmartSpend Assistant
+# SmartSpend
 
-Build the first working version of a hackathon-ready fintech web app called **SmartSpend – AI Financial Decision Assistant**.
+**SmartSpend** is a personal-finance web app that helps people understand their spending, plan savings goals, and make better purchase decisions before they spend. It combines a clear financial dashboard with budgets, goals, a deterministic financial advisor, and a what-if purchase simulator.
 
-Goal: a polished JPMC Code for Good demo that helps users understand spending, savings goals, and the impact of a planned purchase. Do not make it a generic CRUD admin dashboard.
+> SmartSpend provides budgeting and savings guidance only. It does not provide investment, trading, lending, or other high-risk financial advice.
 
-For this first build, prioritize a complete, polished frontend experience with realistic demo data and working client-side interactions. Use the default Lovable stack: React + TypeScript + Tailwind + shadcn/ui. Use Recharts and Lucide icons where useful.
+## What the app does
 
-Create these pages/routes:
-- Landing page
-- Demo/Login page
-- Dashboard
-- Expenses
-- Budgets
-- Goals
-- AI Financial Advisor
-- What-If Simulator
-- Settings
+- **Dashboard** - See monthly income, expenses, balance, savings, spending trends, category breakdowns, savings-goal progress, and a financial health score.
+- **Expense tracking** - Add, edit, and delete expenses across Food, Transport, Shopping, Education, Healthcare, Entertainment, Bills, and Other.
+- **Budgets** - Set a spending limit for each category and compare the limit with actual spending.
+- **Savings goals** - Create and manage goals, track progress, and calculate the monthly amount needed to reach a target.
+- **AI Financial Advisor** - Ask budgeting and savings questions and receive structured responses containing a recommendation, reason, impact, and suggested action.
+- **What-If Simulator** - Enter a planned purchase and compare its effect on balance, savings, goal timing, and financial health before committing to it.
+- **Authentication and onboarding** - Sign up, sign in with email/password or Google OAuth, complete a profile, and keep personal finance data associated with the authenticated Supabase user.
+- **Responsive interface** - Use the same experience on desktop and mobile with accessible navigation, loading states, charts, cards, and form controls.
 
-Dashboard should include:
-- Monthly income ₹50,000
-- Expenses ₹21,500
-- Balance ₹28,500
-- Savings ₹28,500
-- Financial Health Score 82/100
-- income vs expenses chart
-- spending by category chart
-- savings-goal progress
-- smart insights such as shopping increased 38%, goal on track, and a useful savings suggestion
-- quick actions: Add Expense, Create Goal, Ask AI Advisor, Simulate Purchase
+## Demo scenario
 
-Expenses page: realistic expenses and add/edit/delete interactions with categories Food, Transport, Shopping, Education, Healthcare, Entertainment, Bills, Other. Persist demo state in localStorage for now.
+The built-in demo dataset is designed around:
 
-Budgets page: category budgets vs actual spending with progress bars and warnings.
+- Monthly income: **₹50,000**
+- Monthly expenses: **₹21,500**
+- Monthly balance and savings: **₹28,500**
+- Savings goals: **Laptop** and **Emergency Fund**
+- Budget categories covering the supported expense categories
 
-Goals page: Laptop target ₹60,000 with ₹35,000 saved and Emergency Fund target ₹1,00,000 with ₹45,000 saved. Calculate progress and required monthly savings.
+The demo data is defined in [`src/lib/finance/demo-data.ts`](./src/lib/finance/demo-data.ts). Authenticated users load their own data from Supabase instead of using the demo state.
 
-AI Advisor page: create a polished chat-style interface. It can initially use a deterministic local financial-analysis service with demo responses based on the user's current demo data. Include sample questions such as “Can I afford a ₹20,000 phone this month?”, “How can I save ₹50,000 in 5 months?”, and “Where am I spending too much?”. Clearly structure responses into Recommendation, Reason, Impact, and Suggested Action. Do not provide investment or high-risk financial advice.
+## Routes
 
-What-If Simulator: allow the user to enter a hypothetical purchase amount and immediately compare BEFORE vs AFTER for balance, savings, goal impact, and financial health score. Example with ₹20,000 should show a meaningful visual impact and recommendation. Use sliders/inputs and charts/cards.
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing page and product introduction |
+| `/demo` | Demo entry point |
+| `/login` | Email/password and Google sign-in |
+| `/signup` | Account creation |
+| `/profile-setup` | Initial profile and income setup |
+| `/dashboard` | Financial overview and insights |
+| `/expenses` | Expense management |
+| `/budgets` | Category budgets and spending progress |
+| `/goals` | Savings-goal management |
+| `/advisor` | Budgeting and savings advisor |
+| `/simulator` | Planned-purchase what-if analysis |
+| `/settings` | Profile and account settings |
 
-Design: professional fintech startup aesthetic, premium but simple, responsive, excellent spacing, rounded cards, subtle shadows, tasteful green/blue financial accents, accessible contrast, smooth hover/transition effects, polished empty/loading states, and mobile responsiveness. Avoid excessive gradients, clutter, or fake dashboard widgets.
+## How it works
 
-Landing page headline: “Make smarter financial decisions before you spend.” Subtitle: “SmartSpend analyzes your spending, savings, and goals to help you understand the impact of your next financial decision.” Include Get Started and Try Demo CTAs.
+### Finance calculations
 
-Create reusable components and a clean architecture. Keep the code easy for a student developer to understand. Add comments only where they genuinely help. Make all navigation and demo interactions functional. Do not leave dead buttons.
+The finance layer is intentionally transparent and local:
 
-Important: this is phase 1. Do not pretend MongoDB/Node APIs exist yet. Build a strong working frontend/demo foundation first; we will add persistent backend/auth/database in the next phase.
+- Expenses are summed to calculate monthly spending.
+- Balance and savings are calculated as income minus expenses.
+- Category totals are compared with configured budgets.
+- The health score blends savings rate, budget discipline, and goal progress.
+- Goal requirements divide the remaining target by the available months.
+- Purchase simulations calculate the before/after effect without changing saved data.
 
-This project was built with [Lovable](https://lovable.dev).
+The main calculation helpers live in [`src/lib/finance/analytics.ts`](./src/lib/finance/analytics.ts), while the purchase and advisor logic lives in [`src/lib/finance/advisor.ts`](./src/lib/finance/advisor.ts).
 
-## Build with Lovable
+### Advisor behavior
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4617a241-c86f-40e3-af03-9a7fc3f2fb11).
+The advisor is a deterministic, client-side analysis service in this phase. It does not call an external AI model. It recognizes common budgeting, savings, spending-review, and goal questions, then reads the current finance state to produce an answer. Investment and high-risk questions are explicitly rejected.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+### Data and persistence
 
-## Development
+Supabase is used for authentication and authenticated finance data. The finance store reads and writes:
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- `profiles`
+- `expenses`
+- `budgets`
+- `goals`
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+The expected application types are documented in [`src/lib/finance/types.ts`](./src/lib/finance/types.ts), and the data loading and mutation flow is in [`src/lib/finance/store.tsx`](./src/lib/finance/store.tsx). Configure the corresponding Supabase tables, relationships, and row-level security policies before using real accounts.
+
+## Technology stack
+
+- React 19 and TypeScript
+- Vite
+- TanStack Start and TanStack Router
+- Supabase Auth and database
+- Tailwind CSS v4
+- shadcn/ui-style Radix UI components
+- Recharts for data visualizations
+- React Hook Form and Zod for forms and validation
+- Lucide React for icons
+- Bun or npm for package management
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18+ and npm, or Bun
+- A Supabase project with Auth enabled
+- Supabase tables and row-level security policies matching the finance store
+
+### Install
+
+From the `smartspend-assistant` directory:
+
+```bash
+npm install
+```
+
+Or, if you use Bun:
+
+```bash
+bun install
+```
+
+### Configure environment variables
+
+Create a `.env.local` file in `smartspend-assistant`:
+
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+```
+
+Only use a Supabase publishable/anon key in the browser. Never expose a Supabase service-role key or other secret in this file or in client-side code.
+
+### Enable Google sign-in
+
+In the Supabase dashboard:
+
+1. Enable **Google** under **Authentication > Providers** and add the Google OAuth client ID and secret.
+2. Add the Supabase project's OAuth callback URL shown on that provider page to the Google Cloud OAuth client's authorized redirect URIs.
+3. Add the URL where this app runs under **Authentication > URL Configuration > Redirect URLs**. For local development, include both:
+
+   ```text
+   http://localhost:8080/login
+   http://127.0.0.1:8080/login
+   ```
+
+Google sign-in returns to `/login`, where SmartSpend checks the user's profile and sends new users to `/profile-setup` or returning users to `/dashboard`. If the app is deployed, add the deployed `/login` URL to the same Supabase redirect URL list.
+
+### Run locally
+
+```bash
 npm run dev
 ```
+
+Open the local URL printed by Vite, usually `http://localhost:5173`.
+
+### Build and preview
+
+```bash
+npm run build
+npm run preview
+```
+
+### Lint
+
+```bash
+npm run lint
+```
+
+## Project structure
+
+```text
+src/
+├── components/       Shared layout, cards, score ring, and UI primitives
+├── context/          Authentication context
+├── hooks/            Reusable React hooks
+├── lib/
+│   ├── finance/      Types, store, demo data, calculations, and advisor logic
+│   ├── auth-guard.ts Protected-route checks
+│   └── supabase.ts  Supabase client configuration
+├── routes/           File-based pages and route-level metadata
+├── router.tsx        TanStack Router configuration
+└── styles.css        Global styles and design tokens
+```
+
+## Development notes
+
+- Protected pages call the auth guard before rendering.
+- Authenticated finance actions are exposed through the `useFinance` hook and finance context.
+- The dashboard and advisor use the same finance state as the expense, budget, and goal pages, so calculations remain consistent across the app.
+- The simulator is read-only until the user intentionally records a real expense.
+- Keep financial explanations understandable and avoid presenting the app as a source of regulated financial advice.
+
+## Contributing
+
+1. Create a feature branch.
+2. Make focused changes that preserve the existing route and finance patterns.
+3. Run `npm run lint` and `npm run build`.
+4. Open a pull request describing the user-facing behavior and any Supabase schema changes.
+
+## License
+
+No license has been specified for this project yet.

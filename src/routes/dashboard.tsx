@@ -1,10 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  useNavigate,
+} from "@tanstack/react-router";
+
 import {
   ArrowDownRight,
   ArrowUpRight,
   Bot,
   FlaskConical,
   Lightbulb,
+  LogOut,
   PiggyBank,
   Plus,
   Target,
@@ -12,7 +18,9 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
+
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import {
   Bar,
@@ -112,10 +120,13 @@ const QUICK_ACTIONS = [
 ] as const;
 
 function Dashboard() {
+  const navigate = useNavigate();
+
   const { state, hydrated } = useFinance();
 
   const [userName, setUserName] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   /*
    * Get the currently logged-in user's name.
@@ -141,8 +152,9 @@ function Dashboard() {
         user?.email?.split("@")[0] ||
         "User";
 
-      const firstName =
-        name.trim().split(/\s+/)[0];
+      const firstName = name
+        .trim()
+        .split(/\s+/)[0];
 
       setUserName(firstName || "User");
     };
@@ -153,9 +165,6 @@ function Dashboard() {
   /*
    * Refresh expenses directly from Supabase whenever
    * the Dashboard becomes active.
-   *
-   * This makes sure that an expense added on the
-   * Expenses page is reflected on the Dashboard.
    */
   useEffect(() => {
     let cancelled = false;
@@ -169,9 +178,7 @@ function Dashboard() {
 
       try {
         const {
-          data: {
-            user,
-          },
+          data: { user },
           error: userError,
         } = await supabase.auth.getUser();
 
@@ -210,14 +217,6 @@ function Dashboard() {
           return;
         }
 
-        /*
-         * The FinanceProvider normally keeps this data
-         * synchronized. This refresh is mainly a safety
-         * mechanism for navigating back to Dashboard.
-         *
-         * We intentionally don't modify the context here
-         * because the store is the central source of state.
-         */
         console.log(
           "Dashboard refreshed expenses:",
           expenses?.length ?? 0,
@@ -242,6 +241,44 @@ function Dashboard() {
   }, [hydrated]);
 
   /*
+   * Logout from Supabase.
+   */
+  const handleLogout = async () => {
+    setLoggingOut(true);
+
+    try {
+      const { error } =
+        await supabase.auth.signOut();
+
+      if (error) {
+        throw error;
+      }
+
+      toast.success(
+        "Logged out successfully.",
+      );
+
+      await navigate({
+        to: "/login",
+        replace: true,
+      });
+    } catch (error) {
+      console.error(
+        "Logout error:",
+        error,
+      );
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to log out. Please try again.",
+      );
+
+      setLoggingOut(false);
+    }
+  };
+
+  /*
    * All dashboard calculations come from FinanceProvider.
    */
   const s = summarize(state);
@@ -252,8 +289,6 @@ function Dashboard() {
 
   /*
    * This is currently a demo insight.
-   * Later we can calculate this from historical
-   * Supabase data.
    */
   const shoppingChange = 38;
 
@@ -262,12 +297,26 @@ function Dashboard() {
       title={`Hi, ${userName || "User"}`}
       description="Here's how your money looks this month."
       actions={
-        <Button asChild>
-          <Link to="/simulator">
-            <FlaskConical className="size-4" />
-            Simulate
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button asChild>
+            <Link to="/simulator">
+              <FlaskConical className="size-4" />
+              Simulate
+            </Link>
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          >
+            <LogOut className="size-4" />
+
+            {loggingOut
+              ? "Logging out..."
+              : "Logout"}
+          </Button>
+        </div>
       }
     >
       {!hydrated ? (
@@ -389,14 +438,24 @@ function Dashboard() {
                       dataKey="income"
                       name="Income"
                       fill="var(--color-chart-1)"
-                      radius={[6, 6, 0, 0]}
+                      radius={[
+                        6,
+                        6,
+                        0,
+                        0,
+                      ]}
                     />
 
                     <Bar
                       dataKey="expenses"
                       name="Expenses"
                       fill="var(--color-chart-2)"
-                      radius={[6, 6, 0, 0]}
+                      radius={[
+                        6,
+                        6,
+                        0,
+                        0,
+                      ]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -408,7 +467,9 @@ function Dashboard() {
               description="Savings, budgets and goals"
             >
               <div className="flex flex-col items-center py-2">
-                <ScoreRing score={s.healthScore} />
+                <ScoreRing
+                  score={s.healthScore}
+                />
 
                 <p className="mt-4 text-center text-sm text-muted-foreground">
                   You save{" "}

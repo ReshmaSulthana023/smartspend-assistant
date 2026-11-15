@@ -17,6 +17,7 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as GoalsRouteImport } from './routes/goals'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ProfileSetupRouteImport } from './routes/profile-setup'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SimulatorRouteImport } from './routes/simulator'
@@ -61,6 +62,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileSetupRoute = ProfileSetupRouteImport.update({
+  id: '/profile-setup',
+  path: '/profile-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/expenses': typeof ExpensesRoute
   '/goals': typeof GoalsRoute
   '/login': typeof LoginRoute
+  '/profile-setup': typeof ProfileSetupRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/simulator': typeof SimulatorRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/expenses': typeof ExpensesRoute
   '/goals': typeof GoalsRoute
   '/login': typeof LoginRoute
+  '/profile-setup': typeof ProfileSetupRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/simulator': typeof SimulatorRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/expenses': typeof ExpensesRoute
   '/goals': typeof GoalsRoute
   '/login': typeof LoginRoute
+  '/profile-setup': typeof ProfileSetupRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/simulator': typeof SimulatorRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/expenses'
     | '/goals'
     | '/login'
+    | '/profile-setup'
     | '/settings'
     | '/signup'
     | '/simulator'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/expenses'
     | '/goals'
     | '/login'
+    | '/profile-setup'
     | '/settings'
     | '/signup'
     | '/simulator'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/expenses'
     | '/goals'
     | '/login'
+    | '/profile-setup'
     | '/settings'
     | '/signup'
     | '/simulator'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   ExpensesRoute: typeof ExpensesRoute
   GoalsRoute: typeof GoalsRoute
   LoginRoute: typeof LoginRoute
+  ProfileSetupRoute: typeof ProfileSetupRoute
   SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   SimulatorRoute: typeof SimulatorRoute
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile-setup': {
+      id: '/profile-setup'
+      path: '/profile-setup'
+      fullPath: '/profile-setup'
+      preLoaderRoute: typeof ProfileSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExpensesRoute: ExpensesRoute,
   GoalsRoute: GoalsRoute,
   LoginRoute: LoginRoute,
+  ProfileSetupRoute: ProfileSetupRoute,
   SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   SimulatorRoute: SimulatorRoute,

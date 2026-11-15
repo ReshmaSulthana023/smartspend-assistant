@@ -132,7 +132,7 @@ function SignupPage() {
           options: {
             redirectTo:
               window.location.origin +
-              "/dashboard",
+              "/login",
           },
         });
 

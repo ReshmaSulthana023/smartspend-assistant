@@ -92,7 +92,7 @@ function Landing() {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
                 <ShieldCheck className="size-3.5" />
-                Built for JPMC Code for Good
+                Personal finance, made clearer
               </span>
 
               <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
